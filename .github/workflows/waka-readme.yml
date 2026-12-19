@@ -7,9 +7,13 @@ permissions:
   contents: write
 jobs:
   update-readme:
-    name: WakaReadme DevMetrics
-    runs-on: ubuntu-latest
-    steps:
-      - uses: athul/waka-readme@master
-        with:
-          WAKATIME_API_KEY: ${{ secrets.WAKATIME_API_KEY }}
+    # Pause scheduled runs until the new server URL is configured.
+    if: ${{ github.event_name == 'workflow_dispatch' || vars.WAKATIME_BASE_URL != '' }}
+    name: Update coding stats from self-hosted WakaTime
+    uses: MoTeam-cn/WakeTime-action/.github/workflows/update-readme.yml@0f8c1bf731266b031cdf62cb914ad0abdcfa31ac # v1
+    with:
+      base_url: ${{ vars.WAKATIME_BASE_URL }}
+      range: last_7_days
+      top_languages: 5
+    secrets:
+      api_key: ${{ secrets.WAKATIME_SELF_HOSTED_API_KEY }}
